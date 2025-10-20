@@ -1,0 +1,4 @@
+{ "items": [
+  { "id": 1, "product_category": "category_a", "price": 10.0 },
+  { "id": 2, "product_category": "category_b", "price": 20.0 }
+], "discount": "student" }

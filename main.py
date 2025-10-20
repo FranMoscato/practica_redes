@@ -81,5 +81,5 @@ async def process_file(file: UploadFile = File(...)):
     else:
         context = Context(ConcreteStrategyNoDiscount())
 
-    return context.do_some_business_logic(data['items'],current_dir)
+    return context.do_some_business_logic(data['items'])
 

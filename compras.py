@@ -29,7 +29,7 @@ class Context():
         """
         self._strategy = strategy
 
-    def do_some_business_logic(self,data,current_dir) -> None:
+    def do_some_business_logic(self,data) -> None:
         """
         The Context delegates some work to the Strategy object instead of
         implementing multiple versions of the algorithm on its own.
@@ -152,4 +152,4 @@ if __name__ == "__main__":
         context = Context(ConcreteStrategyNoDiscount())
 
 
-    context.do_some_business_logic(data['items'],current_dir)
+    context.do_some_business_logic(data['items'])
