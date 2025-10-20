@@ -1,6 +1,9 @@
-from fastapi import FastAPI,Form
+from fastapi import FastAPI,Form,UploadFile, File
 from typing import Annotated
 import os
+import shutil
+import json
+from compras import * 
 
 app = FastAPI()
 
@@ -10,7 +13,7 @@ async def prueba_root():
 
 @app.get("/files")
 async def listar_archivo():
-    import os
+    os.makedirs("files", exist_ok=True)
     current_dir = os.getcwd()
     folder_path = os.path.join(current_dir, "files")
 
@@ -22,6 +25,7 @@ async def create_file(
     name: Annotated[str, Form(...)],      # nombre del archivo
     content: Annotated[str, Form(...)]    # contenido de texto
 ):
+    os.makedirs("files", exist_ok=True)
     current_dir = os.getcwd()
     folder_path = os.path.join(current_dir, "files",name)
     with open(folder_path, "w", encoding="utf-8") as f:
@@ -34,6 +38,7 @@ async def create_file(
 
 @app.get("/files/{file_name}")
 async def contenido_archivo(name: str):
+    os.makedirs("files", exist_ok=True)
 
     current_dir = os.getcwd()
     folder_path = os.path.join(current_dir, "files",name)
@@ -50,3 +55,31 @@ async def contenido_archivo(name: str):
         "file name": name,
         "content": content
     }
+
+
+
+@app.post("/files/{purchase}")
+async def process_file(file: UploadFile = File(...)):
+
+    # Carpeta para archivos subidos
+    os.makedirs("files", exist_ok=True)
+    current_dir = os.getcwd()
+    uploaded_path = os.path.join(current_dir,"files", file.filename)
+
+    # Guardar el archivo subido
+    with open(uploaded_path, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+
+    # Leer el JSON del archivo subido
+    with open(uploaded_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if data['discount'] == 'student':
+        context = Context(ConcreteStrategyStudent())
+    elif data['discount'] == 'BlackFriday':
+        context = Context(ConcreteStrategyBlackFriday())
+    else:
+        context = Context(ConcreteStrategyNoDiscount())
+
+    return context.do_some_business_logic(data['items'],current_dir)
+
