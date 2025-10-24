@@ -7,6 +7,8 @@ from compras import *
 
 app = FastAPI()
 
+context = Context(ConcreteStrategyNoDiscount())
+
 @app.get("/")
 async def prueba_root():
     return {"message": "Accediste al endpoint de prueba"}
@@ -75,11 +77,11 @@ async def process_file(file: UploadFile = File(...)):
         data = json.load(f)
 
     if data['discount'] == 'student':
-        context = Context(ConcreteStrategyStudent())
+        context._strategy=ConcreteStrategyStudent()
     elif data['discount'] == 'BlackFriday':
-        context = Context(ConcreteStrategyBlackFriday())
+        context._strategy=ConcreteStrategyBlackFriday()
     else:
-        context = Context(ConcreteStrategyNoDiscount())
+        context._strategy=ConcreteStrategyNoDiscount()
 
     return context.do_some_business_logic(data['items'])
 
