@@ -40,18 +40,19 @@ class Context():
         list_item=[]
         total_tax=0
 
-        for items in data:
-            subtotal+=float(items['price'])
-            price_discounted=self._strategy.apply_discount(items['price'])
+        for item in data:
+            subtotal+=float(item['price'])
+            price_discounted=self._strategy.apply_discount(item['price'])
             discounted+=price_discounted
-            id=items["id"]
+            id=item["id"]
+            items = Item(IVA_Importado())
 
-            if items["product_category"] in ('imported_car','cellphone','computer '):
-                items = Item(IVA_Importado())
-            elif items["product_category"]=='food_item':
-                items = Item(NoTax())
+            if item["product_category"] in ('imported_car','cellphone','computer '):
+                items._strategy=IVA_Importado()
+            elif item["product_category"]=='food_item':
+                items._strategy=NoTax()
             else:
-                items = Item(IVA())
+                items._strategy=IVA()
 
             prod_tax=items._strategy.apply_tax(price_discounted)
             total_tax+=prod_tax
@@ -152,4 +153,4 @@ if __name__ == "__main__":
         context = Context(ConcreteStrategyNoDiscount())
 
 
-    context.do_some_business_logic(data['items'])
+    print(context.do_some_business_logic(data['items']))
